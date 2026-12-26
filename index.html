@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>Radical Red Party Reader</title><link rel="stylesheet" href="./styles.css"></head>
+<body><main class="shell">
+<header class="top"><div><div class="eyebrow">RADICAL RED 4.1</div><h1>Party Reader</h1><p class="sub">Read your active party and export complete Pokémon reference data.</p></div><div class="version">LOCAL SAVE READER</div></header>
+<section class="upload-panel"><div><h2>1. Upload your in-game save</h2><p>Your save is read in this browser. It is not sent to a server.</p></div><label class="upload-button" for="saveFile">Choose .sav file</label><input id="saveFile" type="file" accept=".sav,.bin,application/octet-stream"><div id="fileName" class="file-name">No save loaded</div></section>
+<section id="status" class="status info" role="status">Loading Radical Red 4.1 reference data…</section>
+<section class="confirm-panel"><label class="confirm-label"><input id="confirmVersion" type="checkbox"><span>I confirm this is a Radical Red 4.1 in-game save.</span></label><p>The save format can be checked, but the ROM version itself cannot be proven from the .sav file.</p></section>
+<section class="party-section"><div class="section-heading"><div><h2>2. Active party</h2><p id="partyCount">Upload a save to read up to six party Pokémon.</p></div><button id="exportButton" class="primary" disabled>Download party JSON</button></div><div id="partyGrid" class="party-grid"><div class="empty">Your six active party slots will appear here.</div></div></section>
+<section id="runInfo" class="run-info" hidden></section>
+<footer><span>Only the active party is exported. PC boxes and the rest of the save are not included.</span><span>Reference dataset: Radical Red Dex v4.1 · dex.radicalred.net</span></footer>
+</main><script type="module" src="./src/app.js"></script></body></html>
