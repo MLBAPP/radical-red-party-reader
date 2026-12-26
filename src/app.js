@@ -53,11 +53,16 @@ function abilityFor(mon, species) {
   if (parsed.flags.abilityRandomizer) {
     const pool = parsed.flags.restricted ? POOL_RESTRICTED : POOL_NORMAL;
     const randomizedId = randomizeAbility(Number(baseId), species.id, parsed.trainerId, pool);
+    const name = abilityNames.get(Number(randomizedId)) || "Unknown ability #" + randomizedId;
     return {
       slot,
-      name: abilityNames.get(Number(randomizedId)) || "Unknown ability #" + randomizedId,
+      name,
+      description: abilityDescriptions.get(name) || null,
       abilityId: randomizedId,
-      randomized: true
+      randomized: true,
+      verification: parsed.flags.restricted && parsed.trainerId === 3680165854
+        ? "verified-for-reference-trainer-id"
+        : "unverified-for-this-trainer-id"
     };
   }
   return {
@@ -68,9 +73,6 @@ function abilityFor(mon, species) {
     randomized: false,
     verification: "not-randomized"
   };
-}
-function moveRecords(ids) {
-  return (ids || []).map((id) => ({ id, name: moveName(id) }));
 }
 function buildExport() {
   const party = parsed.party.map((mon) => {
