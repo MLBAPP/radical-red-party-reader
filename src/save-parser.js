@@ -35,27 +35,27 @@ function parseParts(pid,nickname,parts,entry,reference){
     isEgg:Boolean((ivWord>>30)&1),abilityBit:(ivWord>>>31)&1,
     stats:{hp:dv.getUint16(0x56,true),maxHp:dv.getUint16(0x58,true),attack:dv.getUint16(0x5a,true),defense:dv.getUint16(0x5c,true),speed:dv.getUint16(0x5e,true),specialAttack:dv.getUint16(0x60,true),specialDefense:dv.getUint16(0x62,true)}};
 }
-function parseFixed(entry,reference){
+function parseFixed(entry,reference,partyEntry=entry){
   if(!validHeader(entry))return null;const v=new DataView(entry.buffer,entry.byteOffset,entry.byteLength),pid=v.getUint32(0,true);
   const parts=[entry.slice(32,44),entry.slice(44,56),entry.slice(56,68),entry.slice(68,80)];
   if(checksum(parts)!==v.getUint16(28,true))return null;
-  return parseParts(pid,decodeName(entry.slice(8,18)),parts,entry,reference);
+  return parseParts(pid,decodeName(entry.slice(8,18)),parts,partyEntry,reference);
 }
-function parseEncrypted(entry,reference){
+function parseEncrypted(entry,reference,partyEntry=entry){
   if(!validHeader(entry))return null;const v=new DataView(entry.buffer,entry.byteOffset,entry.byteLength),pid=v.getUint32(0,true),ot=v.getUint32(4,true);
   const words=Array.from({length:12},(_,i)=>v.getUint32(32+i*4,true)^ot^pid),raw=new Uint8Array(48),rv=new DataView(raw.buffer);
   words.forEach((w,i)=>rv.setUint32(i*4,w,true));
   const phys=Array.from({length:4},(_,i)=>raw.slice(i*12,(i+1)*12)),[g,a,e,m]=SUBSTRUCT_PHYS[pid%24],parts=[phys[g],phys[a],phys[e],phys[m]];
   if(checksum(parts)!==v.getUint16(28,true))return null;
-  return parseParts(pid,decodeName(entry.slice(8,18)),parts,entry,reference);
+  return parseParts(pid,decodeName(entry.slice(8,18)),parts,partyEntry,reference);
 }
-function parseLastResort(entry,reference){
+function parseLastResort(entry,reference,partyEntry=entry){
   if(!validHeader(entry))return null;const pid=new DataView(entry.buffer,entry.byteOffset,entry.byteLength).getUint32(0,true);
-  return parseParts(pid,decodeName(entry.slice(8,18)),[entry.slice(32,44),entry.slice(44,56),entry.slice(56,68),entry.slice(68,80)],entry,reference);
+  return parseParts(pid,decodeName(entry.slice(8,18)),[entry.slice(32,44),entry.slice(44,56),entry.slice(56,68),entry.slice(68,80)],partyEntry,reference);
 }
 function parsePartySlot(entry,reference){
   const box=entry.slice(0,BOX_SIZE);
-  for(const fn of [parseFixed,parseEncrypted,parseLastResort]){const mon=fn(box,reference);if(mon&&!mon.isEgg&&Object.values(mon.ivs).every(x=>x<=31))return mon;}
+  for(const fn of [parseFixed,parseEncrypted,parseLastResort]){const mon=fn(box,reference,entry);if(mon&&!mon.isEgg&&Object.values(mon.ivs).every(x=>x<=31))return mon;}
   return null;
 }
 function latestSections(bytes){
