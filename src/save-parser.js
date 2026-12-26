@@ -71,7 +71,8 @@ export function parseRadicalRedSave(buffer,reference){
   if(!sec0||!sec1||!sec4)throw new Error("The save is missing required trainer or party sections.");
   const trainerView=new DataView(sec0.buffer,sec0.byteOffset,sec0.byteLength),gameView=new DataView(sec4.buffer,sec4.byteOffset,sec4.byteLength);
   const trainerId=trainerView.getUint32(0x0a,true),scaledFlags=sec0[0xf2b],randomizerFlags=sec0[0xf2c],hardcoreFlags=sec4[0xdb2],restrictedFlags=sec4[0xdc3];
-  const count=Math.min(new DataView(sec1.buffer,sec1.byteOffset,sec1.byteLength).getUint32(PARTY_COUNT_OFF,true),6),party=[];
+  const count=new DataView(sec1.buffer,sec1.byteOffset,sec1.byteLength).getUint32(PARTY_COUNT_OFF,true),party=[];
+  if(count>6)throw new Error("The save reports an invalid party size.");
   for(let i=0;i<count;i++){const off=PARTY_OFF+i*PARTY_ENTRY,mon=parsePartySlot(sec1.slice(off,off+PARTY_ENTRY),reference);if(mon)party.push({...mon,slot:i+1});}
   if(!party.length&&count)throw new Error("Party slots exist, but none passed Pokémon data validation. The save may use an unsupported layout.");
   const saveIndex=Math.max(...Array.from(sections.values(),s=>new DataView(s.buffer,s.byteOffset,s.byteLength).getUint32(INDEX_OFF,true)));
