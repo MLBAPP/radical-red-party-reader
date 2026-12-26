@@ -24,7 +24,7 @@ function parseParts(pid,nickname,parts,entry,reference){
   const [growth,attacks,evSub,misc]=parts;
   const gv=new DataView(growth.buffer,growth.byteOffset,growth.byteLength),av=new DataView(attacks.buffer,attacks.byteOffset,attacks.byteLength),mv=new DataView(misc.buffer,misc.byteOffset,misc.byteLength);
   const speciesId=gv.getUint16(0,true),itemId=gv.getUint16(2,true);
-  if(!speciesId||speciesId>reference.species.length)return null;
+  if(!speciesId||!reference.species.some(s=>Number(s.id)===speciesId))return null;
   const moveIds=Array.from({length:4},(_,i)=>av.getUint16(i*2,true));
   if(moveIds.some(id=>id>reference.moves.length))return null;
   const ev=Array.from(evSub.slice(0,6));if(ev.reduce((a,b)=>a+b,0)>510)return null;
