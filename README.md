@@ -16,7 +16,7 @@ A static, browser-only utility for Radical Red 4.1.
    - egg moves
    - evolution information
 
-The save is never uploaded. No account, server, or backend is used.
+The save is read entirely in your browser and is never uploaded. The site downloads a static reference-data file; there is no account, API, or server-side save processing.
 
 ## Accuracy notes
 
@@ -37,9 +37,11 @@ python -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-## GitHub Pages
+## Live app
 
-The included workflow runs the parser tests, enables GitHub Pages, and publishes the repository root when code is pushed to `main`.
+https://radical-red-party-reader.vercel.app
+
+The repository is linked to its own Vercel project. Every push to `main` automatically deploys the updated site. GitHub Actions runs the parser and randomizer tests on pushes to `main` and pull requests.
 
 ## Tests
 
