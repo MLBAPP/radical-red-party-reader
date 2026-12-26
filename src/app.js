@@ -299,6 +299,7 @@ async function loadReference() {
 $("saveFile").addEventListener("change", async () => {
   const file = $("saveFile").files?.[0];
   if (!file) return;
+  const hadPreviousSave = Boolean(parsed);
   setStatus("Reading save locally…");
   try {
     if (!reference) throw new Error("Reference data is still loading. Try again in a moment.");
@@ -310,9 +311,12 @@ $("saveFile").addEventListener("change", async () => {
     renderRunInfo();
     setStatus("Save read successfully. Found " + parsed.party.length + " active party Pokémon. Nothing was uploaded to a server.", "success");
   } catch (error) {
-    setStatus(error?.message || "Could not read this save file.", "error");
+    const message = error?.message || "Could not read this save file.";
+    setStatus(message + (hadPreviousSave ? " Your previous valid save remains loaded." : ""), "error");
+  } finally {
+    $("saveFile").value = "";
+    refreshExportState();
   }
-  refreshExportState();
 });
 $("confirmVersion").addEventListener("change", refreshExportState);
 exportButton.addEventListener("click", () => {
