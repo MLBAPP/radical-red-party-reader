@@ -19,12 +19,21 @@ function byId(list, id) {
 function moveName(id) {
   return byId(reference.moves, id)?.name || "Unknown move #" + id;
 }
+function moveRecord(id) {
+  const move = byId(reference.moves, id);
+  if (!move) return { id, name: "Unknown move #" + id };
+  return { id: move.id, name: move.name, type: move.type, category: move.category, power: move.power, accuracy: move.accuracy, pp: move.pp, priority: move.priority, description: move.description };
+}
 function itemName(id) {
   return Number(id) === 0 ? "None" : (byId(reference.items, id)?.name || "Item #" + id);
 }
 const abilityNames = new Map();
+const abilityDescriptions = new Map();
 function buildAbilityIndex() {
   for (const species of reference.species) {
+    for (const ability of species.abilityNames || []) {
+      if (ability?.name && ability?.description) abilityDescriptions.set(ability.name, ability.description);
+    }
     (species.regularAbilityIds || []).forEach((id, index) => {
       const name = species.regularAbilities?.[index];
       if (id && name) abilityNames.set(Number(id), name);
@@ -54,6 +63,7 @@ function abilityFor(mon, species) {
   return {
     slot,
     name: abilityNames.get(Number(baseId)) || "Unknown ability #" + baseId,
+    description: abilityDescriptions.get(abilityNames.get(Number(baseId))) || null,
     abilityId: Number(baseId),
     randomized: false,
     verification: "not-randomized"
@@ -74,7 +84,7 @@ function buildExport() {
       };
     }
     const currentAbility = abilityFor(mon, species);
-    const currentMoves = moveRecords(mon.moveIds);
+    const currentMoves = mon.moveIds.map(moveRecord);
     const mapAbility = (id) => parsed.flags.abilityRandomizer
       ? randomizeAbility(Number(id), species.id, parsed.trainerId, parsed.flags.restricted ? POOL_RESTRICTED : POOL_NORMAL)
       : null;
@@ -83,15 +93,19 @@ function buildExport() {
         slot: index === 0 ? "Primary" : "Secondary",
         id,
         name: species.regularAbilities?.[index] || abilityNames.get(Number(id)) || "Unknown",
+        description: abilityDescriptions.get(species.regularAbilities?.[index] || abilityNames.get(Number(id))) || null,
         randomizedId: mapAbility(id),
-        randomizedName: mapAbility(id) ? (abilityNames.get(Number(mapAbility(id))) || "Unknown") : null
+        randomizedName: mapAbility(id) ? (abilityNames.get(Number(mapAbility(id))) || "Unknown") : null,
+        randomizedDescription: mapAbility(id) ? (abilityDescriptions.get(abilityNames.get(Number(mapAbility(id)))) || null) : null
       })),
       ...(species.hiddenAbilityId ? [{
         slot: "Hidden",
         id: species.hiddenAbilityId,
         name: species.hiddenAbility || abilityNames.get(Number(species.hiddenAbilityId)) || "Unknown",
+        description: abilityDescriptions.get(species.hiddenAbility || abilityNames.get(Number(species.hiddenAbilityId))) || null,
         randomizedId: mapAbility(species.hiddenAbilityId),
-        randomizedName: mapAbility(species.hiddenAbilityId) ? (abilityNames.get(Number(mapAbility(species.hiddenAbilityId))) || "Unknown") : null
+        randomizedName: mapAbility(species.hiddenAbilityId) ? (abilityNames.get(Number(mapAbility(species.hiddenAbilityId))) || "Unknown") : null,
+        randomizedDescription: mapAbility(species.hiddenAbilityId) ? (abilityDescriptions.get(abilityNames.get(Number(mapAbility(species.hiddenAbilityId)))) || null) : null
       }] : [])
     ];
     return {
@@ -137,14 +151,16 @@ function buildExport() {
               originalMove: moveName(id),
               moveId: mappedId,
               move: moveName(mappedId),
+              moveDetails: moveRecord(mappedId),
               randomized: parsed.flags.learnsetRandomizer
             };
           }),
-          tmCompatibility: moveRecords(species.tmMoves),
-          moveTutor: moveRecords(species.tutorMoves),
-          eggMoves: moveRecords(species.eggMoves)
+          tmCompatibility: (species.tmMoves || []).map(moveRecord),
+          moveTutor: (species.tutorMoves || []).map(moveRecord),
+          eggMoves: (species.eggMoves || []).map(moveRecord)
         },
-        evolutions: species.evolutions || []
+        evolutions: (species.evolutions || []).map(edge => ({ ...edge, targetName: byId(reference.species, edge.targetId)?.name || null })),
+        evolvesFrom: reference.species.flatMap(source => (source.evolutions || []).filter(edge => Number(edge.targetId) === Number(species.id)).map(edge => ({ sourceId: source.id, source: source.name, method: edge.method })))
       },
       dataNotes: {
         learnsetRandomizerEnabled: parsed.flags.learnsetRandomizer,
