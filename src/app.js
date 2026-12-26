@@ -1,5 +1,6 @@
 import { parseRadicalRedSave } from "./save-parser.js";
 import { POOL_NORMAL, POOL_RESTRICTED, randomizeAbility } from "./ability-randomizer.js";
+import { randomizeMove } from "./move-randomizer.js";
 
 const $ = (id) => document.getElementById(id);
 let reference = null;
@@ -54,7 +55,8 @@ function abilityFor(mon, species) {
     slot,
     name: abilityNames.get(Number(baseId)) || "Unknown ability #" + baseId,
     abilityId: Number(baseId),
-    randomized: false
+    randomized: false,
+    verification: "not-randomized"
   };
 }
 function moveRecords(ids) {
@@ -73,16 +75,23 @@ function buildExport() {
     }
     const currentAbility = abilityFor(mon, species);
     const currentMoves = moveRecords(mon.moveIds);
+    const mapAbility = (id) => parsed.flags.abilityRandomizer
+      ? randomizeAbility(Number(id), species.id, parsed.trainerId, parsed.flags.restricted ? POOL_RESTRICTED : POOL_NORMAL)
+      : null;
     const allAbilities = [
       ...(species.regularAbilityIds || []).map((id, index) => ({
         slot: index === 0 ? "Primary" : "Secondary",
         id,
-        name: species.regularAbilities?.[index] || abilityNames.get(Number(id)) || "Unknown"
+        name: species.regularAbilities?.[index] || abilityNames.get(Number(id)) || "Unknown",
+        randomizedId: mapAbility(id),
+        randomizedName: mapAbility(id) ? (abilityNames.get(Number(mapAbility(id))) || "Unknown") : null
       })),
       ...(species.hiddenAbilityId ? [{
         slot: "Hidden",
         id: species.hiddenAbilityId,
-        name: species.hiddenAbility || abilityNames.get(Number(species.hiddenAbilityId)) || "Unknown"
+        name: species.hiddenAbility || abilityNames.get(Number(species.hiddenAbilityId)) || "Unknown",
+        randomizedId: mapAbility(species.hiddenAbilityId),
+        randomizedName: mapAbility(species.hiddenAbilityId) ? (abilityNames.get(Number(mapAbility(species.hiddenAbilityId))) || "Unknown") : null
       }] : [])
     ];
     return {
@@ -118,11 +127,19 @@ function buildExport() {
         },
         abilities: allAbilities,
         learnset: {
-          levelUp: (species.levelupMoves || []).map(([id, level]) => ({
-            level,
-            moveId: id,
-            move: moveName(id)
-          })),
+          levelUp: (species.levelupMoves || []).map(([id, level]) => {
+            const mappedId = parsed.flags.learnsetRandomizer
+              ? randomizeMove(parsed.trainerId, parsed.flags.restricted, id, species.id)
+              : id;
+            return {
+              level,
+              originalMoveId: id,
+              originalMove: moveName(id),
+              moveId: mappedId,
+              move: moveName(mappedId),
+              randomized: parsed.flags.learnsetRandomizer
+            };
+          }),
           tmCompatibility: moveRecords(species.tmMoves),
           moveTutor: moveRecords(species.tutorMoves),
           eggMoves: moveRecords(species.eggMoves)
@@ -132,7 +149,7 @@ function buildExport() {
       dataNotes: {
         learnsetRandomizerEnabled: parsed.flags.learnsetRandomizer,
         learnsetNote: parsed.flags.learnsetRandomizer
-          ? "Learnset Randomizer is enabled in this save. The attached move lists are the standard Radical Red 4.1 reference lists, not a reconstructed randomized learnset. Current moves are read directly from the save."
+          ? "Level-up moves are mapped with the Radical Red 4.1 Trainer ID/species/move formula. TM, tutor, and egg-move compatibility lists remain the standard Radical Red 4.1 reference lists. Current moves are read directly from the save."
           : "Standard Radical Red 4.1 reference move lists.",
         abilityRandomizerEnabled: parsed.flags.abilityRandomizer
       }
@@ -246,7 +263,7 @@ function renderRunInfo() {
   box.append(trainer);
   if (parsed.flags.learnsetRandomizer) {
     const note = document.createElement("p");
-    note.textContent = "Learnset Randomizer is enabled. Current moves are read from the save; complete learnset lists in the export are clearly labeled as standard Radical Red 4.1 reference data.";
+    note.textContent = "Learnset Randomizer is enabled. The export maps the full level-up list using the Trainer ID and Radical Red formula; TM, tutor, and egg-move lists remain standard reference data.";
     box.append(note);
   }
 }
