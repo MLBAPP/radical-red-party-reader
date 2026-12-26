@@ -76,5 +76,5 @@ export function parseRadicalRedSave(buffer,reference){
   for(let i=0;i<count;i++){const off=PARTY_OFF+i*PARTY_ENTRY,mon=parsePartySlot(sec1.slice(off,off+PARTY_ENTRY),reference);if(mon)party.push({...mon,slot:i+1});}
   if(!party.length&&count)throw new Error("Party slots exist, but none passed Pokémon data validation. The save may use an unsupported layout.");
   const saveIndex=Math.max(...Array.from(sections.values(),s=>new DataView(s.buffer,s.byteOffset,s.byteLength).getUint32(INDEX_OFF,true)));
-  return {trainerId,party,sectorCount:sections.size,saveIndex,flags:{speciesRandomizer:Boolean(randomizerFlags&1),learnsetRandomizer:Boolean(randomizerFlags&2),abilityRandomizer:Boolean(randomizerFlags&4),scaledSpeciesRandomizer:Boolean(scaledFlags&4),hardcore:Boolean(hardcoreFlags&0x10),restricted:Boolean(restrictedFlags&0x40)}};
+  return {trainerId,party,sectorCount:sections.size,saveIndex,flags:{speciesRandomizer:Boolean(randomizerFlags&1),learnsetRandomizer:Boolean(randomizerFlags&2),abilityRandomizer:Boolean(randomizerFlags&4),scaledSpeciesRandomizer:Boolean(scaledFlags&4),hardcore:Boolean(hardcoreFlags&0x10),minimalGrinding:Boolean(hardcoreFlags&0x04),restricted:Boolean(restrictedFlags&0x40)}};
 }
