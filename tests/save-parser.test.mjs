@@ -101,6 +101,7 @@ test("reads only the active party and extracts current save fields", () => {
   assert.equal(result.flags.abilityRandomizer, true);
   assert.equal(result.flags.restricted, true);
   assert.equal(result.flags.hardcore, true);
+  assert.equal(result.flags.minimalGrinding, false);
 });
 
 test("falls back to the encrypted Gen III substructure layout", () => {
