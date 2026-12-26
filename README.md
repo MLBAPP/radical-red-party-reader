@@ -39,7 +39,7 @@ Then visit `http://localhost:8000`.
 
 ## GitHub Pages
 
-The included workflow publishes the repository root to GitHub Pages when code is pushed to `main`. In repository Settings → Pages, select **GitHub Actions** as the deployment source if Pages has not already been enabled.
+The included workflow runs the parser tests, enables GitHub Pages, and publishes the repository root when code is pushed to `main`.
 
 ## Tests
 
